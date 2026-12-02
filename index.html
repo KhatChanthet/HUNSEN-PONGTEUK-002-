@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Points Entry System - Hun Sen Pong Teuk High School (Grades 7-12)</title>
+<link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --secondary: #2563eb;
+    --accent: #f59e0b;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+  }
+  * { box-sizing: border-box; font-family: 'Battambang', sans-serif; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Login View */
+  .login-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #2563eb 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-container {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.3);
+    width: 100%;
+    max-width: 920px;
+    overflow: hidden;
+  }
+  .header {
+    background: #0f172a;
+    color: white;
+    padding: 22px;
+    text-align: center;
+    border-bottom: 4px solid var(--accent);
+  }
+  .header h1 {
+    font-family: 'Moul', serif;
+    font-size: 1.25rem;
+    margin: 0 0 6px 0;
+    color: #fbbf24;
+  }
+  .header p { margin: 3px 0; font-size: 0.92rem; color: #cbd5e1; }
+  .login-box {
+    max-width: 420px;
+    margin: 34px auto;
+    padding: 26px;
+    background: #f8fafc;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+  }
+  .login-box h2 { text-align: center; color: var(--primary); margin-top: 0; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; margin-bottom: 6px; font-weight: bold; }
+  .form-group input {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 1rem;
+  }
+  .btn-login {
+    width: 100%;
+    padding: 12px;
+    background: var(--secondary);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.05rem;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-login:hover { background: var(--primary); }
+  .error { color: #dc2626; font-size: 0.9rem; text-align: center; margin-top: 10px; display: none; }
+
+  /* App Shell */
+  #appView { display: none; padding: 14px; }
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #0f172a; color: white; padding: 12px 18px; border-radius: 10px;
+    margin-bottom: 14px; flex-wrap: wrap; gap: 10px;
+    border-bottom: 3px solid var(--accent);
+  }
+  .nav-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .nav-pill {
+    background: rgba(255,255,255,0.12); color: #f8fafc; border: 1px solid rgba(255,255,255,0.18);
+    padding: 6px 12px; border-radius: 7px; cursor: pointer; font-weight: bold; font-size: 0.88rem;
+  }
+  .nav-pill.active { background: #fbbf24; color: #0f172a; border-color: #fbbf24; }
+  .sem-switch { display: inline-flex; background: #1e293b; padding: 3px; border-radius: 8px; gap: 4px; }
+  .sem-btn-tab {
+    border: none; background: transparent; color: #cbd5e1; padding: 6px 12px;
+    border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 0.86rem;
+  }
+  .sem-btn-tab.active { background: #059669; color: white; }
+
+  .toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+    background: white; padding: 12px 14px; border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px;
+  }
+  .btn {
+    padding: 8px 12px; border: none; border-radius: 6px; cursor: pointer;
+    font-weight: bold; font-size: 0.86rem; color: white; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .btn-primary { background: #2563eb; }
+  .btn-success { background: #059669; }
+  .btn-warning { background: #d97706; }
+  .btn-danger { background: #dc2626; }
+  .btn-dark { background: #334155; }
+  .btn-info { background: #0891b2; }
+  .btn-purple { background: #7c3aed; }
+  select, input[type="text"], input[type="number"] {
+    padding: 6px 9px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 0.88rem;
+  }
+  .month-select {
+    background: #f0fdfa;
+    border-color: #0f766e !important;
+    color: #0f766e;
+    font-weight: bold;
+  }
+  .excel-status {
+    font-size: 0.82rem; color: #0f172a; background: #e0f2fe; border: 1px solid #7dd3fc;
+    padding: 5px 10px; border-radius: 6px; display: none; align-items: center; gap: 6px;
+  }
+
+  .table-wrap {
+    overflow-x: auto; background: white; border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06); margin-bottom: 18px;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 0.9rem; white-space: nowrap; }
+  th, td { border: 1px solid #cbd5e1; padding: 7px 9px; text-align: center; }
+  th { background: #1e3a8a; color: white; position: sticky; top: 0; z-index: 2; font-size: 0.88rem; }
+  th.sub-th { background: #2563eb; font-size: 0.84rem; min-width: 66px; }
+  th.m-th { background: #0f766e; font-size: 0.84rem; min-width: 82px; }
+  td.name-col { text-align: left; min-width: 205px; position: sticky; left: 0; background: #ffffff; z-index: 1; }
+  th.sticky-name { position: sticky; left: 0; z-index: 3; }
+  td.score-col { min-width: 66px; padding: 4px; }
+  td.month-col { min-width: 80px; padding: 4px; }
+  td input {
+    width: 100%; min-width: 56px; height: 32px; border: 1px solid transparent;
+    background: transparent; text-align: center; font-size: 0.92rem; padding: 3px 5px; border-radius: 5px;
+  }
+  td input:hover { border-color: #93c5fd; background: #f8fafc; }
+  td.name-col input { text-align: left; min-width: 190px; padding-left: 8px; }
+  td input:focus { outline: 2px solid #2563eb; background: #eff6ff; }
+
+  .calc-cell { background: #f1f5f9; font-weight: bold; }
+  .month-score-cell { background: #f0fdfa; font-weight: bold; color: #0f766e; }
+  .grade-A { color: #059669; font-weight: bold; }
+  .grade-B { color: #2563eb; font-weight: bold; }
+  .grade-C { color: #0284c7; font-weight: bold; }
+  .grade-D { color: #d97706; font-weight: bold; }
+  .grade-E { color: #ea580c; font-weight: bold; }
+  .grade-F { color: #dc2626; font-weight: bold; }
+  .pass { background: #dcfce7; color: #166534; font-weight: bold; }
+  .fail { background: #fee2e2; color: #991b1b; font-weight: bold; }
+
+  .section-title { font-size: 1.02rem; font-weight: bold; color: #1e3a8a; margin: 16px 0 8px 0; }
+
+  /* Bottom Overall Grade Summary Table */
+  .bottom-summary-box {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    border-top: 4px solid #1e3a8a;
+    margin-top: 22px;
+    margin-bottom: 24px;
+  }
+  .bottom-summary-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .bottom-summary-header h3 {
+    margin: 0;
+    font-size: 1.05rem;
+    color: #1e3a8a;
+  }
+  .bottom-summary-table th {
+    position: static;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.85rem;
+    padding: 8px 6px;
+  }
+  .bottom-summary-table td {
+    padding: 8px 6px;
+    font-size: 0.92rem;
+  }
+  .female-badge {
+    color: #be185d;
+    font-weight: bold;
+  }
+  .total-badge {
+    color: #0f172a;
+    font-weight: bold;
+  }
+
+  /* Modal */
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+    z-index: 100; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-content {
+    background: white; padding: 22px; border-radius: 12px; width: 100%; max-width: 580px;
+  }
+  textarea {
+    width: 100%; height: 190px; padding: 10px; border: 1px solid #cbd5e1;
+    border-radius: 8px; font-size: 0.9rem; margin: 10px 0;
+  }
+
+  @media print {
+    .top-nav, .toolbar, .no-print { display: none !important; }
+    body { padding: 0; background: white; }
+    .table-wrap, .bottom-summary-box { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-wrapper">
+  <div class="login-container">
+    <div class="header">
+      <h1>វិទ្យាល័យហ៊ុនសែនពងទឹក</h1>
+      <p>មន្ទីរអប់រំ យុវជន និងកីឡា ខេត្តស្វាយរៀង</p>
+      <p>ប្រព័ន្ធគ្រប់គ្រង និងបញ្ចូលពិន្ទុសិស្សប្រចាំខែ និងប្រចាំឆមាស (ថ្នាក់ទី ៧ - ថ្នាក់ទី ១២)</p>
+    </div>
+    <div class="login-box">
+      <h2>ចូលប្រើប្រាស់ប្រព័ន្ធ (Login)</h2>
+      <div class="form-group">
+        <label>ឈ្មោះអ្នកប្រើប្រាស់ (Username)</label>
+        <input type="text" id="username" value="admin" placeholder="បញ្ចូលឈ្មោះគណនី">
+      </div>
+      <div class="form-group">
+        <label>ពាក្យសម្ងាត់ (Password)</label>
+        <input type="password" id="password" value="1234" placeholder="បញ្ចូលពាក្យសម្ងាត់">
+      </div>
+      <button type="button" class="btn-login" onclick="handleLogin()">ចូលប្រព័ន្ធ</button>
+      <p id="loginError" class="error">ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!</p>
+      <p style="font-size:0.82rem; color:#64748b; text-align:center; margin-top:12px;">
+        គណនីសាកល្បង៖ <b>admin</b> ឬ <b>teacher</b> | លេខសម្ងាត់៖ <b>1234</b>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP VIEW (ALL GRADES 7-12 & SEM 1-2) -->
+<div id="appView">
+  <div class="top-nav">
+    <div>
+      <strong>វិទ្យាល័យហ៊ុនសែនពងទឹក</strong> |
+      <span id="currentContextLabel" style="color:#fbbf24; font-weight:bold;">ថ្នាក់ទី ៧ (7A) - ខែមករា</span>
+      <span style="font-size:0.82rem; color:#94a3b8; margin-left:6px;">(<span id="userDisplay">admin</span>)</span>
+    </div>
+
+    <div class="nav-pills" id="gradeNavPills"></div>
+
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <div class="sem-switch">
+        <button type="button" id="sem1Tab" class="sem-btn-tab active" onclick="setSemester(1)">ឆមាសទី ១</button>
+        <button type="button" id="sem2Tab" class="sem-btn-tab" onclick="setSemester(2)">ឆមាសទី ២</button>
+      </div>
+      <button type="button" class="btn btn-danger" onclick="handleLogout()">ចាកចេញ</button>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <label><b>បន្ទប់/ថ្នាក់៖</b>
+      <select id="classSelect" onchange="switchClass()"></select>
+    </label>
+    <label><b>ខែ៖</b>
+      <select id="monthSelect" class="month-select" onchange="switchMonth()">
+        <option value="01">មករា</option>
+        <option value="02">កុម្ភៈ</option>
+        <option value="03">មីនា</option>
+        <option value="04">មេសា</option>
+        <option value="05">ឧសភា</option>
+        <option value="06">មិថុនា</option>
+        <option value="07">កក្កដា</option>
+        <option value="08">សីហា</option>
+        <option value="09">កញ្ញា</option>
+        <option value="10">តុលា</option>
+        <option value="11">វិច្ឆិកា</option>
+        <option value="12">ធ្នូ</option>
+      </select>
+    </label>
+    <label><b>ឆ្នាំសិក្សា៖</b>
+      <input type="text" id="academicYear" value="២០២៥-២០២៦" style="width:110px;" onchange="saveData()">
+    </label>
+    <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleExcelUpload(event)">
+    <button type="button" class="btn btn-info" onclick="document.getElementById('excelFileInput').click()">📂 Upload File Excel</button>
+    <span id="excelFileBadge" class="excel-status"></span>
+    <button type="button" class="btn btn-purple" id="btnInsertExcel" onclick="openExcelInsertModal()" disabled style="opacity:0.55; cursor:not-allowed;" title="សូម Upload File Excel ជាមុនសិន">⚡ Insert ព័ត៌មានពី Excel</button>
+    <button type="button" class="btn btn-success" onclick="openPasteModal()">📋 Paste ឈ្មោះ & ភេទ</button>
+    <button type="button" class="btn btn-primary" onclick="addRow()">➕ បន្ថែមសិស្ស</button>
+    <button type="button" class="btn btn-warning" onclick="exportCSV()">📥 ទាញយក Excel (CSV)</button>
+    <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ បោះពុម្ព</button>
+    <button type="button" class="btn btn-danger" onclick="clearAll()">🗑️ សម្អាតទិន្នន័យ</button>
+  </div>
+
+  <div class="section-title" id="sec1Title">១. តារាងពិន្ទុប្រចាំខែ និងចំណាត់ថ្នាក់ប្រចាំឆមាស</div>
+  <div class="table-wrap">
+    <table id="mainTable">
+      <thead>
+        <tr>
+          <th rowspan="2">ល.រ</th>
+          <th rowspan="2" class="sticky-name">គោត្តនាម - នាម</th>
+          <th rowspan="2">ភេទ</th>
+          <th colspan="13">ពិន្ទុប្រឡងឆមាសតាមមុខវិជ្ជា (ពិន្ទុអតិបរមា)</th>
+          <th rowspan="2">ពិន្ទុសរុប<br>(750)</th>
+          <th rowspan="2">ម.ប្រឡងឆ.<br>(÷15)</th>
+          <th rowspan="2">ចំ.ប្រឡងឆ.</th>
+          <th rowspan="2" class="m-th" id="selectedMonthTh">ពិន្ទុខែ<br>(មករា)</th>
+          <th colspan="3">មធ្យមភាគប្រចាំខែ</th>
+          <th rowspan="2">ម.ប្រចាំខែ</th>
+          <th rowspan="2">ម.ប្រចាំឆ.</th>
+          <th rowspan="2">ចំ.ប្រចាំឆ.</th>
+          <th rowspan="2">និទ្ទេស</th>
+          <th rowspan="2">លទ្ធផល</th>
+          <th rowspan="2" class="no-print">លុប</th>
+        </tr>
+        <tr>
+          <th class="sub-th">ខ្មែរ<br>(100)</th>
+          <th class="sub-th">គណិត<br>(100)</th>
+          <th class="sub-th">រូប<br>(50)</th>
+          <th class="sub-th">គីមី<br>(50)</th>
+          <th class="sub-th">ជីវៈ<br>(50)</th>
+          <th class="sub-th">ផែនដី<br>(50)</th>
+          <th class="sub-th">ប្រវត្តិ<br>(50)</th>
+          <th class="sub-th">ភូមិ<br>(50)</th>
+          <th class="sub-th">សីលធម៌<br>(50)</th>
+          <th class="sub-th">គេហៈ<br>(50)</th>
+          <th class="sub-th">អង់គ្លេស<br>(50)</th>
+          <th class="sub-th">អប់រំកាយ<br>(50)</th>
+          <th class="sub-th">បំណិន/ICT<br>(50)</th>
+          <th class="sub-th">ម.ខែ១</th>
+          <th class="sub-th">ម.ខែ២</th>
+          <th class="sub-th">ម.ខែ៣</th>
+        </tr>
+      </thead>
+      <tbody id="studentBody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">២. តារាងនិទ្ទេសតាមមុខវិជ្ជា (A - F) និងចំណាត់ថ្នាក់តាមមុខវិជ្ជា</div>
+  <div class="table-wrap">
+    <table id="gradeSubjectTable">
+      <thead>
+        <tr>
+          <th>ល.រ</th>
+          <th>គោត្តនាម - នាម</th>
+          <th>ភេទ</th>
+          <th>ខ្មែរ</th><th>គណិត</th><th>រូប</th><th>គីមី</th><th>ជីវៈ</th><th>ផែនដី</th>
+          <th>ប្រវត្តិ</th><th>ភូមិ</th><th>សីលធម៌</th><th>គេហៈ</th><th>អង់គ្លេស</th><th>អប់រំកាយ</th><th>បំណិន/ICT</th>
+          <th>ម.ប្រចាំឆ.</th>
+          <th>ចំណាត់ថ្នាក់</th>
+        </tr>
+      </thead>
+      <tbody id="gradeSubjectBody"></tbody>
+    </table>
+  </div>
+
+  <div class="section-title">៣. តារាងស្ថិតិរាប់និទ្ទេសតាមមុខវិជ្ជា (សរុប និង សិស្សស្រី)</div>
+  <div class="table-wrap">
+    <table id="statsTable">
+      <thead>
+        <tr>
+          <th>និទ្ទេស</th>
+          <th>ផ្នែក</th>
+          <th>ខ្មែរ</th><th>គណិត</th><th>រូប</th><th>គីមី</th><th>ជីវៈ</th><th>ផែនដី</th>
+          <th>ប្រវត្តិ</th><th>ភូមិ</th><th>សីលធម៌</th><th>គេហៈ</th><th>អង់គ្លេស</th><th>អប់រំកាយ</th><th>បំណិន/ICT</th>
+        </tr>
+      </thead>
+      <tbody id="statsBody"></tbody>
+    </table>
+  </div>
+
+  <!-- BOTTOM OVERALL SUMMARY SECTION (AT THE VERY BOTTOM) -->
+  <div class="bottom-summary-box" id="bottomGradeSummary">
+    <div class="bottom-summary-header">
+      <h3 id="bottomSummaryTitle">៤. តារាងសង្ខេបសិស្ស និងនិទ្ទេសប្រចាំឆមាសតាមថ្នាក់ (សរុប និង ស្រី)</h3>
+      <span style="font-size:0.84rem; color:#475569;">គិតតាមនិទ្ទេសប្រចាំឆមាស (ម.ប្រចាំឆ.)</span>
+    </div>
+    <div class="table-wrap" style="margin-bottom:0;">
+      <table class="bottom-summary-table">
+        <thead>
+          <tr>
+            <th rowspan="2">ថ្នាក់ / បន្ទប់</th>
+            <th colspan="2">សិស្សសរុប</th>
+            <th colspan="2">និទ្ទេស A</th>
+            <th colspan="2">និទ្ទេស B</th>
+            <th colspan="2">និទ្ទេស C</th>
+            <th colspan="2">និទ្ទេស D</th>
+            <th colspan="2">និទ្ទេស E</th>
+            <th colspan="2">និទ្ទេស F</th>
+          </tr>
+          <tr>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+            <th>សរុប (នាក់)</th>
+            <th>ស្រី (នាក់)</th>
+          </tr>
+        </thead>
+        <tbody id="bottomSummaryBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- PASTE MODAL -->
+<div id="pasteModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin-top:0; color:#1e3a8a;">📋 បិទភ្ជាប់ (Paste) ឈ្មោះ និងភេទ ពី Excel</h3>
+    <p style="font-size:0.88rem; color:#475569;">
+      សូម Copy ជួរឈរ <b>[គោត្តនាម-នាម]</b> និង <b>[ភេទ]</b> ពី Excel រួច Paste ចូលក្នុងប្រអប់ខាងក្រោម (ឧ. <code>កែវ ធាវី	ស្រី</code>)៖
+    </p>
+    <textarea id="pasteArea" placeholder="កែវ ធាវី	ស្រី&#10;ខាយ សៃយ៉ា	ប្រុស&#10;ងិន សុខស្រីល័ក្ខ	ស្រី"></textarea>
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button type="button" class="btn btn-dark" onclick="closePasteModal()">បោះបង់</button>
+      <button type="button" class="btn btn-warning" onclick="processPaste(false)">បន្ថែមពីក្រោម</button>
+      <button type="button" class="btn btn-success" onclick="processPaste(true)">ជំនួសបញ្ជីទាំងអស់</button>
+    </div>
+  </div>
+</div>
+
+<!-- EXCEL INSERT MODAL -->
+<div id="excelInsertModal" class="modal">
+  <div class="modal-content" style="max-width:680px;">
+    <h3 style="margin-top:0; color:#1e3a8a;">⚡ Insert ព័ត៌មានពី Excel ចូលក្នុងតារាង</h3>
+    <p style="font-size:0.88rem; color:#475569; margin-bottom:10px;">
+      ឯកសារ៖ <b id="modalExcelFileName" style="color:#0891b2;"></b> |
+      ជ្រើសរើសសន្លឹកកិច្ចការ (Sheet)៖
+      <select id="excelSheetSelect" onchange="previewExcelSheet()" style="margin-left:6px;"></select>
+    </p>
+    <div style="background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; padding:10px; max-height:220px; overflow:auto; margin-bottom:12px;">
+      <div style="font-size:0.82rem; font-weight:bold; color:#334155; margin-bottom:6px;">មើលទិន្នន័យជាមុន (Preview ៥ ជួរដំបូង)៖</div>
+      <table id="excelPreviewTable" style="font-size:0.8rem; width:100%;"></table>
+    </div>
+    <p style="font-size:0.82rem; color:#64748b; margin-top:0;">
+      * ប្រព័ន្ធនឹងស្គាល់ដោយស្វ័យប្រវត្តិនូវជួរឈរ៖ <b>គោត្តនាម-នាម, ភេទ, ពិន្ទុមុខវិជ្ជាទាំង ១៣, ពិន្ទុប្រចាំខែ, និង ម.ខែ១, ម.ខែ២, ម.ខែ៣</b> (ប្រសិនបើមានក្នុង Excel)។
+    </p>
+    <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+      <button type="button" class="btn btn-dark" onclick="closeExcelInsertModal()">បោះបង់</button>
+      <button type="button" class="btn btn-warning" onclick="insertExcelData(false)">➕ Insert បន្ថែមពីក្រោម</button>
+      <button type="button" class="btn btn-purple" onclick="insertExcelData(true)">⚡ Insert ជំនួសទិន្នន័យទាំងអស់</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const GRADES = [7, 8, 9, 10, 11, 12];
+  const KH_NUMS = { 7: '៧', 8: '៨', 9: '៩', 10: '១០', 11: '១១', 12: '១២' };
+  const ROOMS_PER_GRADE = ['A', 'B', 'C', 'D', 'E', 'F'];
+  const MONTHS = [
+    { code: '01', name: 'មករា' },
+    { code: '02', name: 'កុម្ភៈ' },
+    { code: '03', name: 'មីនា' },
+    { code: '04', name: 'មេសា' },
+    { code: '05', name: 'ឧសភា' },
+    { code: '06', name: 'មិថុនា' },
+    { code: '07', name: 'កក្កដា' },
+    { code: '08', name: 'សីហា' },
+    { code: '09', name: 'កញ្ញា' },
+    { code: '10', name: 'តុលា' },
+    { code: '11', name: 'វិច្ឆិកា' },
+    { code: '12', name: 'ធ្នូ' }
+  ];
+
+  const SUBJECTS = [
+    { key: 'kh', name: 'ខ្មែរ', max: 100 },
+    { key: 'ma', name: 'គណិត', max: 100 },
+    { key: 'ph', name: 'រូប', max: 50 },
+    { key: 'ch', name: 'គីមី', max: 50 },
+    { key: 'bi', name: 'ជីវៈ', max: 50 },
+    { key: 'es', name: 'ផែនដី', max: 50 },
+    { key: 'hi', name: 'ប្រវត្តិ', max: 50 },
+    { key: 'ge', name: 'ភូមិ', max: 50 },
+    { key: 'mo', name: 'សីលធម៌', max: 50 },
+    { key: 'he', name: 'គេហៈ', max: 50 },
+    { key: 'en', name: 'អង់គ្លេស', max: 50 },
+    { key: 'pe', name: 'អប់រំកាយ', max: 50 },
+    { key: 'ls', name: 'បំណិន/ICT', max: 50 }
+  ];
+
+  let currentGrade = 7;
+  let currentSem = 1;
+  let currentMonth = '01';
+  let students = [];
+  let uploadedWorkbook = null;
+  let uploadedFileName = '';
+
+  function getMonthName(code) {
+    const found = MONTHS.find(m => m.code === code);
+    return found ? found.name : 'មករា';
+  }
+
+  function buildGradePills() {
+    const pillContainer = document.getElementById('gradeNavPills');
+    pillContainer.innerHTML = '';
+    GRADES.forEach(g => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'nav-pill' + (g === currentGrade ? ' active' : '');
+      btn.id = `gradePill_${g}`;
+      btn.textContent = `ថ្នាក់ទី ${KH_NUMS[g]}`;
+      btn.onclick = () => selectGrade(g);
+      pillContainer.appendChild(btn);
+    });
+  }
+
+  function buildClassOptions() {
+    const sel = document.getElementById('classSelect');
+    const prevRoom = sel.value ? sel.value.slice(-1) : 'A';
+    sel.innerHTML = '';
+    ROOMS_PER_GRADE.forEach(r => {
+      const val = `${currentGrade}${r}`;
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = val;
+      if (r === prevRoom) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function updateContextHeader() {
+    const cls = document.getElementById('classSelect').value;
+    const semLabel = currentSem === 1 ? 'ឆមាសទី ១' : 'ឆមាសទី ២';
+    const monthName = getMonthName(currentMonth);
+    document.getElementById('currentContextLabel').textContent = `ថ្នាក់ទី ${KH_NUMS[currentGrade]} (${cls}) - ${semLabel} - ខែ${monthName}`;
+    document.getElementById('selectedMonthTh').innerHTML = `ពិន្ទុខែ<br>(${monthName})`;
+    document.getElementById('sec1Title').textContent = `១. តារាងពិន្ទុប្រចាំខែ${monthName} និងចំណាត់ថ្នាក់ប្រចាំឆមាស`;
+    document.getElementById('bottomSummaryTitle').textContent =
+      `៤. តារាងសង្ខេបសិស្ស និងនិទ្ទេសប្រចាំឆមាសតាមថ្នាក់ (ថ្នាក់ទី ${KH_NUMS[currentGrade]} - បន្ទប់ ${cls} - ${semLabel} - ខែ${monthName})`;
+    document.getElementById('sem1Tab').classList.toggle('active', currentSem === 1);
+    document.getElementById('sem2Tab').classList.toggle('active', currentSem === 2);
+    GRADES.forEach(g => {
+      const el = document.getElementById(`gradePill_${g}`);
+      if (el) el.classList.toggle('active', g === currentGrade);
+    });
+  }
+
+  function selectGrade(g) {
+    currentGrade = g;
+    buildClassOptions();
+    loadData();
+  }
+
+  function setSemester(sem) {
+    currentSem = sem;
+    loadData();
+  }
+
+  function switchMonth() {
+    currentMonth = document.getElementById('monthSelect').value;
+    loadData();
+  }
+
+  function getStorageKey(clsOverride, monthOverride) {
+    const cls = clsOverride || document.getElementById('classSelect').value;
+    const m = monthOverride || currentMonth;
+    return `grade${currentGrade}_sem${currentSem}_m${m}_${cls}`;
+  }
+
+  function getDefaultStudents() {
+    return [
+      { name: 'កែវ ធាវី', gender: 'ស្រី', scores: {kh:87,ma:50,ph:30,ch:31,bi:20,es:25,hi:34,ge:39,mo:26,he:40,en:25,pe:30,ls:50}, monthScore: '', m1: 31.47, m2: 27.33, m3: 29.40 },
+      { name: 'ខាយ សៃយ៉ា', gender: 'ប្រុស', scores: {kh:60,ma:25,ph:17,ch:10,bi:23,es:15,hi:30,ge:36,mo:35,he:40,en:27,pe:30,ls:50}, monthScore: '', m1: 35.40, m2: 30.87, m3: 29.07 },
+      { name: 'ងិន សុខស្រីល័ក្ខ', gender: 'ស្រី', scores: {kh:95,ma:93,ph:45,ch:35,bi:40,es:25,hi:37,ge:45,mo:44,he:40,en:40,pe:30,ls:50}, monthScore: '', m1: 41.40, m2: 40.47, m3: 38.73 }
+    ];
+  }
+
+  function loadData() {
+    updateContextHeader();
+    const raw = localStorage.getItem(getStorageKey());
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      students = parsed.students || [];
+      if (parsed.year) document.getElementById('academicYear').value = parsed.year;
+    } else {
+      students = getDefaultStudents();
+    }
+    renderAll();
+  }
+
+  function saveData() {
+    const payload = {
+      year: document.getElementById('academicYear').value,
+      students: students
+    };
+    localStorage.setItem(getStorageKey(), JSON.stringify(payload));
+  }
+
+  function switchClass() {
+    loadData();
+  }
+
+  function getLetterGrade(score, max) {
+    const pct = (score / max) * 100;
+    if (pct >= 85) return 'A';
+    if (pct >= 80) return 'B';
+    if (pct >= 70) return 'C';
+    if (pct >= 60) return 'D';
+    if (pct >= 50) return 'E';
+    return 'F';
+  }
+
+  function getOverallGrade(avg) {
+    if (avg >= 42.5) return 'A';
+    if (avg >= 40.0) return 'B';
+    if (avg >= 35.0) return 'C';
+    if (avg >= 30.0) return 'D';
+    if (avg >= 25.0) return 'E';
+    return 'F';
+  }
+
+  function calculateListMetrics(list) {
+    list.forEach(s => {
+      if (!s.scores) s.scores = {};
+      let total = 0;
+      SUBJECTS.forEach(sub => {
+        total += Number(s.scores[sub.key] || 0);
+      });
+      s.total = total;
+      s.examAvg = total / 15;
+      const months = [s.m1, s.m2, s.m3].filter(v => v !== '' && v !== null && v !== undefined && !isNaN(v)).map(Number);
+      s.monthAvg = months.length ? months.reduce((a, b) => a + b, 0) / months.length : 0;
+      s.semAvg = months.length ? (s.examAvg + s.monthAvg) / 2 : s.examAvg;
+      s.grade = getOverallGrade(s.semAvg);
+      s.pass = s.semAvg >= 25;
+    });
+
+    const sortedExam = [...list].sort((a, b) => b.examAvg - a.examAvg);
+    list.forEach(s => {
+      s.examRank = sortedExam.findIndex(x => x.examAvg === s.examAvg) + 1;
+    });
+
+    const sortedSem = [...list].sort((a, b) => b.semAvg - a.semAvg);
+    list.forEach(s => {
+      s.semRank = sortedSem.findIndex(x => x.semAvg === s.semAvg) + 1;
+    });
+  }
+
+  function computeMetrics() {
+    calculateListMetrics(students);
+  }
+
+  function isFemale(gender) {
+    const g = String(gender || '').trim().toLowerCase();
+    return g === 'ស្រី' || g === 'ស' || g === 'f' || g === 'female';
+  }
+
+  function summarizeStudentList(list) {
+    calculateListMetrics(list);
+    const totalAll = list.length;
+    const totalFemale = list.filter(s => isFemale(s.gender)).length;
+    const byGrade = {};
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach(gr => {
+      const m = list.filter(s => s.grade === gr);
+      byGrade[gr] = {
+        total: m.length,
+        female: m.filter(s => isFemale(s.gender)).length
+      };
+    });
+    return { totalAll, totalFemale, byGrade };
+  }
+
+  function renderBottomSummary() {
+    const tbody = document.getElementById('bottomSummaryBody');
+    const activeCls = document.getElementById('classSelect').value;
+    const gradesList = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    let html = '';
+    const gradeSum = {
+      totalAll: 0,
+      totalFemale: 0,
+      byGrade: {
+        A: { total: 0, female: 0 },
+        B: { total: 0, female: 0 },
+        C: { total: 0, female: 0 },
+        D: { total: 0, female: 0 },
+        E: { total: 0, female: 0 },
+        F: { total: 0, female: 0 }
+      }
+    };
+
+    ROOMS_PER_GRADE.forEach(r => {
+      const roomCode = `${currentGrade}${r}`;
+      let roomStudents = [];
+      if (roomCode === activeCls) {
+        roomStudents = students;
+      } else {
+        const raw = localStorage.getItem(getStorageKey(roomCode));
+        if (raw) {
+          roomStudents = JSON.parse(raw).students || [];
+        }
+      }
+
+      const st = summarizeStudentList(roomStudents);
+      gradeSum.totalAll += st.totalAll;
+      gradeSum.totalFemale += st.totalFemale;
+      gradesList.forEach(gr => {
+        gradeSum.byGrade[gr].total += st.byGrade[gr].total;
+        gradeSum.byGrade[gr].female += st.byGrade[gr].female;
+      });
+
+      const isCurrentRow = roomCode === activeCls;
+      html += `<tr style="${isCurrentRow ? 'background:#eff6ff;' : ''}">
+        <td><b>${roomCode}</b>${isCurrentRow ? ' <span style="color:#2563eb;font-size:0.78rem;">(កំពុងមើល)</span>' : ''}</td>
+        <td class="total-badge">${st.totalAll}</td>
+        <td class="female-badge">${st.totalFemale}</td>
+        ${gradesList.map(gr => `
+          <td class="grade-${gr}">${st.byGrade[gr].total}</td>
+          <td class="female-badge">${st.byGrade[gr].female}</td>
+        `).join('')}
+      </tr>`;
+    });
+
+    html += `<tr style="background:#fef3c7; font-weight:bold;">
+      <td>សរុបថ្នាក់ទី ${KH_NUMS[currentGrade]}</td>
+      <td class="total-badge">${gradeSum.totalAll}</td>
+      <td class="female-badge">${gradeSum.totalFemale}</td>
+      ${gradesList.map(gr => `
+        <td class="grade-${gr}">${gradeSum.byGrade[gr].total}</td>
+        <td class="female-badge">${gradeSum.byGrade[gr].female}</td>
+      `).join('')}
+    </tr>`;
+
+    tbody.innerHTML = html;
+  }
+
+  function renderAll() {
+    computeMetrics();
+    saveData();
+    updateContextHeader();
+
+    const tbody = document.getElementById('studentBody');
+    const gbody = document.getElementById('gradeSubjectBody');
+    tbody.innerHTML = '';
+    gbody.innerHTML = '';
+
+    students.forEach((s, idx) => {
+      const tr = document.createElement('tr');
+      let subInputs = '';
+      SUBJECTS.forEach(sub => {
+        const val = s.scores[sub.key] ?? '';
+        subInputs += `<td class="score-col"><input type="number" min="0" max="${sub.max}" step="0.5" value="${val}" onchange="updateScore(${idx}, '${sub.key}', this.value)"></td>`;
+      });
+
+      tr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td class="name-col"><input type="text" value="${s.name || ''}" onchange="updateField(${idx}, 'name', this.value)" onpaste="handleInlinePaste(event, ${idx})"></td>
+        <td><input type="text" style="width:62px; min-width:62px;" value="${s.gender || ''}" onchange="updateField(${idx}, 'gender', this.value)"></td>
+        ${subInputs}
+        <td class="calc-cell">${s.total.toFixed(0)}</td>
+        <td class="calc-cell">${s.examAvg.toFixed(2)}</td>
+        <td class="calc-cell">${s.examRank}</td>
+        <td class="month-col month-score-cell"><input type="number" step="0.01" value="${s.monthScore ?? ''}" onchange="updateField(${idx}, 'monthScore', this.value)"></td>
+        <td class="month-col"><input type="number" step="0.01" value="${s.m1 ?? ''}" onchange="updateField(${idx}, 'm1', this.value)"></td>
+        <td class="month-col"><input type="number" step="0.01" value="${s.m2 ?? ''}" onchange="updateField(${idx}, 'm2', this.value)"></td>
+        <td class="month-col"><input type="number" step="0.01" value="${s.m3 ?? ''}" onchange="updateField(${idx}, 'm3', this.value)"></td>
+        <td class="calc-cell">${s.monthAvg.toFixed(2)}</td>
+        <td class="calc-cell">${s.semAvg.toFixed(2)}</td>
+        <td class="calc-cell">${s.semRank}</td>
+        <td class="grade-${s.grade}">${s.grade}</td>
+        <td class="${s.pass ? 'pass' : 'fail'}">${s.pass ? 'ជាប់' : 'ធ្លាក់'}</td>
+        <td class="no-print"><button type="button" style="background:#ef4444;color:white;border:none;border-radius:4px;cursor:pointer;padding:2px 6px;" onclick="deleteRow(${idx})">✕</button></td>
+      `;
+      tbody.appendChild(tr);
+
+      const gtr = document.createElement('tr');
+      let gradeCells = '';
+      SUBJECTS.forEach(sub => {
+        const sc = Number(s.scores[sub.key] || 0);
+        const lg = getLetterGrade(sc, sub.max);
+        gradeCells += `<td class="grade-${lg}">${lg}</td>`;
+      });
+      gtr.innerHTML = `
+        <td>${idx + 1}</td>
+        <td class="name-col">${s.name || ''}</td>
+        <td>${s.gender || ''}</td>
+        ${gradeCells}
+        <td class="calc-cell">${s.semAvg.toFixed(2)}</td>
+        <td class="calc-cell">${s.semRank}</td>
+      `;
+      gbody.appendChild(gtr);
+    });
+
+    renderStats();
+    renderBottomSummary();
+  }
+
+  function renderStats() {
+    const sbody = document.getElementById('statsBody');
+    sbody.innerHTML = '';
+    const gradesList = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const totalStudents = students.length || 1;
+    const femaleStudents = students.filter(s => isFemale(s.gender));
+    const totalFemales = femaleStudents.length || 1;
+
+    gradesList.forEach(gr => {
+      let trTotal = `<tr><td rowspan="2" class="grade-${gr}">${gr}</td><td><b>សរុប (នាក់ / %)</b></td>`;
+      let trFemale = `<tr><td>ស្រី (នាក់ / %)</td>`;
+
+      SUBJECTS.forEach(sub => {
+        const cntAll = students.filter(s => getLetterGrade(Number(s.scores[sub.key] || 0), sub.max) === gr).length;
+        const pctAll = students.length ? ((cntAll / totalStudents) * 100).toFixed(1) : '0.0';
+        trTotal += `<td>${cntAll} <span style="color:#64748b;font-size:0.75rem;">(${pctAll}%)</span></td>`;
+
+        const cntFem = femaleStudents.filter(s => getLetterGrade(Number(s.scores[sub.key] || 0), sub.max) === gr).length;
+        const pctFem = femaleStudents.length ? ((cntFem / totalFemales) * 100).toFixed(1) : '0.0';
+        trFemale += `<td>${cntFem} <span style="color:#64748b;font-size:0.75rem;">(${pctFem}%)</span></td>`;
+      });
+
+      trTotal += '</tr>';
+      trFemale += '</tr>';
+      sbody.innerHTML += trTotal + trFemale;
+    });
+  }
+
+  function updateScore(idx, key, val) {
+    students[idx].scores[key] = val === '' ? '' : Number(val);
+    renderAll();
+  }
+
+  function updateField(idx, field, val) {
+    const numFields = ['monthScore', 'm1', 'm2', 'm3'];
+    students[idx][field] = numFields.includes(field) ? (val === '' ? '' : Number(val)) : val;
+    renderAll();
+  }
+
+  function addRow() {
+    students.push({ name: '', gender: 'ប្រុស', scores: {}, monthScore: '', m1: '', m2: '', m3: '' });
+    renderAll();
+  }
+
+  function deleteRow(idx) {
+    students.splice(idx, 1);
+    renderAll();
+  }
+
+  function clearAll() {
+    if (confirm('តើអ្នកពិតជាចង់លុបទិន្នន័យទាំងអស់ក្នុងបន្ទប់ និងខែនេះមែនទេ?')) {
+      students = [];
+      renderAll();
+    }
+  }
+
+  function handleInlinePaste(e, startIdx) {
+    const text = (e.clipboardData || window.clipboardData).getData('text');
+    if (text.includes('\n') || text.includes('\t')) {
+      e.preventDefault();
+      const lines = text.trim().split(/\r?\n/);
+      lines.forEach((line, offset) => {
+        const parts = line.split('\t');
+        const name = (parts[0] || '').trim();
+        const gender = (parts[1] || '').trim();
+        if (!students[startIdx + offset]) {
+          students.push({ name, gender: gender || 'ប្រុស', scores: {}, monthScore: '', m1: '', m2: '', m3: '' });
+        } else {
+          if (name) students[startIdx + offset].name = name;
+          if (gender) students[startIdx + offset].gender = gender;
+        }
+      });
+      renderAll();
+    }
+  }
+
+  function openPasteModal() {
+    document.getElementById('pasteArea').value = '';
+    document.getElementById('pasteModal').style.display = 'flex';
+  }
+  function closePasteModal() {
+    document.getElementById('pasteModal').style.display = 'none';
+  }
+  function processPaste(replaceAll) {
+    const text = document.getElementById('pasteArea').value.trim();
+    if (!text) return;
+    const lines = text.split(/\r?\n/);
+    const imported = lines.map(line => {
+      const parts = line.split(/\t|,/);
+      return {
+        name: (parts[0] || '').trim(),
+        gender: (parts[1] || 'ប្រុស').trim(),
+        scores: {},
+        monthScore: '',
+        m1: '', m2: '', m3: ''
+      };
+    }).filter(x => x.name !== '');
+
+    students = replaceAll ? imported : students.concat(imported);
+    closePasteModal();
+    renderAll();
+  }
+
+  function exportCSV() {
+    const monthName = getMonthName(currentMonth);
+    const headers = ['ល.រ','គោត្តនាម-នាម','ភេទ','ខ្មែរ','គណិត','រូប','គីមី','ជីវៈ','ផែនដី','ប្រវត្តិ','ភូមិ','សីលធម៌','គេហៈ','អង់គ្លេស','អប់រំកាយ','បំណិន/ICT','ពិន្ទុសរុប','ម.ប្រឡងឆ','ចំ.ប្រឡងឆ',`ពិន្ទុខែ${monthName}`,'ម.ខែ១','ម.ខែ២','ម.ខែ៣','ម.ប្រចាំខែ','ម.ប្រចាំឆ','ចំ.ប្រចាំឆ','និទ្ទេស','លទ្ធផល'];
+    let csv = '\uFEFF' + headers.join(',') + '\n';
+    students.forEach((s, i) => {
+      const row = [
+        i + 1,
+        `"${(s.name || '').replace(/"/g, '""')}"`,
+        s.gender || '',
+        ...SUBJECTS.map(sub => s.scores[sub.key] ?? 0),
+        s.total.toFixed(0),
+        s.examAvg.toFixed(2),
+        s.examRank,
+        s.monthScore ?? '',
+        s.m1 ?? '',
+        s.m2 ?? '',
+        s.m3 ?? '',
+        s.monthAvg.toFixed(2),
+        s.semAvg.toFixed(2),
+        s.semRank,
+        s.grade,
+        s.pass ? 'ជាប់' : 'ធ្លាក់'
+      ];
+      csv += row.join(',') + '\n';
+    });
+
+    const st = summarizeStudentList(students);
+    csv += `\n"សង្ខេបនិទ្ទេសប្រចាំឆមាស (${document.getElementById('classSelect').value} - ឆមាសទី ${currentSem} - ខែ${monthName})"\n`;
+    csv += `"សិស្សសរុប (នាក់)",${st.totalAll},"សិស្សស្រី (នាក់)",${st.totalFemale}\n`;
+    ['A', 'B', 'C', 'D', 'E', 'F'].forEach(gr => {
+      csv += `"និទ្ទេស ${gr} សរុប (នាក់)",${st.byGrade[gr].total},"និទ្ទេស ${gr} ស្រី (នាក់)",${st.byGrade[gr].female}\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `grade${currentGrade}_sem${currentSem}_m${currentMonth}_${document.getElementById('classSelect').value}.csv`;
+    link.click();
+  }
+
+  // Excel Upload & Insert
+  function handleExcelUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    if (typeof XLSX === 'undefined') {
+      alert('មិនអាចផ្ទុកកម្មវិធីអាន Excel បានទេ។ សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក!');
+      return;
+    }
+    uploadedFileName = file.name;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = new Uint8Array(e.target.result);
+        uploadedWorkbook = XLSX.read(data, { type: 'array' });
+        const badge = document.getElementById('excelFileBadge');
+        badge.style.display = 'inline-flex';
+        badge.innerHTML = `📄 <b>${uploadedFileName}</b> (${uploadedWorkbook.SheetNames.length} Sheet)`;
+
+        const insertBtn = document.getElementById('btnInsertExcel');
+        insertBtn.disabled = false;
+        insertBtn.style.opacity = '1';
+        insertBtn.style.cursor = 'pointer';
+      } catch (err) {
+        alert('មានបញ្ហាក្នុងការអាន File Excel៖ ' + err.message);
+      }
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function openExcelInsertModal() {
+    if (!uploadedWorkbook) {
+      alert('សូមចុចប៊ូតុង "Upload File Excel" ដើម្បីជ្រើសរើសឯកសារជាមុនសិន!');
+      return;
+    }
+    document.getElementById('modalExcelFileName').textContent = uploadedFileName;
+    const sheetSelect = document.getElementById('excelSheetSelect');
+    sheetSelect.innerHTML = '';
+    uploadedWorkbook.SheetNames.forEach(name => {
+      const opt = document.createElement('option');
+      opt.value = name;
+      opt.textContent = name;
+      sheetSelect.appendChild(opt);
+    });
+    previewExcelSheet();
+    document.getElementById('excelInsertModal').style.display = 'flex';
+  }
+
+  function closeExcelInsertModal() {
+    document.getElementById('excelInsertModal').style.display = 'none';
+  }
+
+  function previewExcelSheet() {
+    const sheetName = document.getElementById('excelSheetSelect').value;
+    const sheet = uploadedWorkbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+    const previewTable = document.getElementById('excelPreviewTable');
+    previewTable.innerHTML = '';
+    rows.slice(0, 6).forEach((r, rIdx) => {
+      const tr = document.createElement('tr');
+      r.slice(0, 18).forEach(cell => {
+        const el = document.createElement(rIdx === 0 ? 'th' : 'td');
+        el.textContent = cell;
+        el.style.padding = '4px 6px';
+        tr.appendChild(el);
+      });
+      previewTable.appendChild(tr);
+    });
+  }
+
+  function normalizeHeader(h) {
+    return String(h || '').replace(/\s+/g, '').toLowerCase();
+  }
+
+  function insertExcelData(replaceAll) {
+    const sheetName = document.getElementById('excelSheetSelect').value;
+    const sheet = uploadedWorkbook.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+    if (!rows || rows.length === 0) {
+      alert('មិនមានទិន្នន័យក្នុង Sheet នេះទេ!');
+      return;
+    }
+
+    let headerRowIdx = -1;
+    for (let i = 0; i < Math.min(rows.length, 10); i++) {
+      const joined = rows[i].map(normalizeHeader).join('|');
+      if (joined.includes('ឈ្មោះ') || joined.includes('គោត្តនាម') || joined.includes('name')) {
+        headerRowIdx = i;
+        break;
+      }
+    }
+
+    const parsedStudents = [];
+    const monthName = getMonthName(currentMonth);
+
+    if (headerRowIdx !== -1) {
+      const headers = rows[headerRowIdx].map(normalizeHeader);
+      const findCol = (keywords) => headers.findIndex(h => keywords.some(k => h.includes(k)));
+
+      const nameCol = findCol(['គោត្តនាម', 'ឈ្មោះ', 'name']);
+      const genderCol = findCol(['ភេទ', 'gender', 'sex']);
+      const monthScoreCol = findCol([`ពិន្ទុខែ${monthName}`, `ខែ${monthName}`, 'ពិន្ទុខែ', 'monthscore']);
+      const m1Col = findCol(['ម.ខែ១', 'ខែ១', 'ខែ1', 'm1']);
+      const m2Col = findCol(['ម.ខែ២', 'ខែ២', 'ខែ2', 'm2']);
+      const m3Col = findCol(['ម.ខែ៣', 'ខែ៣', 'ខែ3', 'm3']);
+
+      const subKeywords = {
+        kh: ['ខ្មែរ', 'khmer'],
+        ma: ['គណិត', 'math'],
+        ph: ['រូប', 'physics'],
+        ch: ['គីមី', 'chem'],
+        bi: ['ជីវ', 'bio'],
+        es: ['ផែនដី', 'earth'],
+        hi: ['ប្រវត្តិ', 'hist'],
+        ge: ['ភូមិ', 'geo'],
+        mo: ['សីលធម៌', 'moral'],
+        he: ['គេហ', 'home'],
+        en: ['អង់គ្លេស', 'english'],
+        pe: ['អប់រំកាយ', 'កីឡា', 'pe'],
+        ls: ['បំណិន', 'ict', 'កុំព្យូទ័រ']
+      };
+
+      const subCols = {};
+      SUBJECTS.forEach(sub => {
+        subCols[sub.key] = findCol(subKeywords[sub.key] || [sub.name]);
+      });
+
+      for (let r = headerRowIdx + 1; r < rows.length; r++) {
+        const row = rows[r];
+        const rawName = nameCol !== -1 ? String(row[nameCol] || '').trim() : '';
+        if (!rawName || rawName === 'សរុប' || rawName === 'មធ្យមភាគ') continue;
+
+        const scores = {};
+        SUBJECTS.forEach(sub => {
+          const cIdx = subCols[sub.key];
+          if (cIdx !== -1 && row[cIdx] !== '' && !isNaN(Number(row[cIdx]))) {
+            scores[sub.key] = Number(row[cIdx]);
+          }
+        });
+
+        const getNum = (cIdx) => (cIdx !== -1 && row[cIdx] !== '' && !isNaN(Number(row[cIdx]))) ? Number(row[cIdx]) : '';
+
+        parsedStudents.push({
+          name: rawName,
+          gender: genderCol !== -1 && String(row[genderCol]).trim() ? String(row[genderCol]).trim() : 'ប្រុស',
+          scores,
+          monthScore: getNum(monthScoreCol),
+          m1: getNum(m1Col),
+          m2: getNum(m2Col),
+          m3: getNum(m3Col)
+        });
+      }
+    } else {
+      rows.forEach(row => {
+        if (!row || row.length === 0) return;
+        let startIdx = 0;
+        if (typeof row[0] === 'number' || /^\d+$/.test(String(row[0]).trim())) {
+          startIdx = 1;
+        }
+        const name = String(row[startIdx] || '').trim();
+        if (!name) return;
+        const gender = String(row[startIdx + 1] || 'ប្រុស').trim();
+        const scores = {};
+        SUBJECTS.forEach((sub, sIdx) => {
+          const val = row[startIdx + 2 + sIdx];
+          if (val !== '' && val !== undefined && !isNaN(Number(val))) {
+            scores[sub.key] = Number(val);
+          }
+        });
+        const m1 = row[startIdx + 15];
+        const m2 = row[startIdx + 16];
+        const m3 = row[startIdx + 17];
+        parsedStudents.push({
+          name,
+          gender: gender || 'ប្រុស',
+          scores,
+          monthScore: '',
+          m1: (m1 !== '' && m1 !== undefined && !isNaN(Number(m1))) ? Number(m1) : '',
+          m2: (m2 !== '' && m2 !== undefined && !isNaN(Number(m2))) ? Number(m2) : '',
+          m3: (m3 !== '' && m3 !== undefined && !isNaN(Number(m3))) ? Number(m3) : ''
+        });
+      });
+    }
+
+    if (parsedStudents.length === 0) {
+      alert('រកមិនឃើញឈ្មោះសិស្សនៅក្នុង Sheet នេះទេ! សូមពិនិត្យទម្រង់តារាង Excel របស់អ្នក។');
+      return;
+    }
+
+    students = replaceAll ? parsedStudents : students.concat(parsedStudents);
+    closeExcelInsertModal();
+    renderAll();
+    alert(`បាន Insert ទិន្នន័យសិស្សចំនួន ${parsedStudents.length} នាក់ ដោយជោគជ័យ!`);
+  }
+
+  // Auth
+  function handleLogin() {
+    try {
+      const u = (document.getElementById('username').value || '').trim();
+      const p = (document.getElementById('password').value || '').trim();
+      const errEl = document.getElementById('loginError');
+      if ((u === 'admin' && p === '1234') || (u === 'teacher' && p === '1234')) {
+        try {
+          localStorage.setItem('hspt_logged_user', u);
+        } catch (_) {}
+        if (errEl) errEl.style.display = 'none';
+        showMainApp(u);
+      } else {
+        if (errEl) {
+          errEl.textContent = 'ឈ្មោះអ្នកប្រើប្រាស់ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ!';
+          errEl.style.display = 'block';
+        }
+      }
+    } catch (err) {
+      alert('មានបញ្ហាពេលចូលប្រព័ន្ធ៖ ' + err.message);
+    }
+  }
+
+  function handleLogout() {
+    try {
+      localStorage.removeItem('hspt_logged_user');
+    } catch (_) {}
+    document.getElementById('loginView').style.display = 'flex';
+    document.getElementById('appView').style.display = 'none';
+  }
+
+  function showMainApp(user) {
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
+    document.getElementById('userDisplay').textContent = user || 'admin';
+    buildGradePills();
+    buildClassOptions();
+    loadData();
+  }
+
+  function checkAuth() {
+    let user = null;
+    try {
+      user = localStorage.getItem('hspt_logged_user');
+    } catch (_) {}
+    if (user) {
+      showMainApp(user);
+    } else {
+      document.getElementById('loginView').style.display = 'flex';
+      document.getElementById('appView').style.display = 'none';
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', checkAuth);
+</script>
+</body>
+</html>
